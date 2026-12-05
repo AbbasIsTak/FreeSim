@@ -538,21 +538,46 @@ function src(c,t){if(c.t=='V')return c.v;const p=(t*c.f)%1;return(c.o||0)+c.v*(c
 function solve(A,z){const n=z.length;for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[p][i]))p=r;[A[i],A[p]]=[A[p],A[i]];[z[i],z[p]]=[z[p],z[i]];const d=A[i][i]||1e-30;
  for(let r=i+1;r<n;r++){const f=A[r][i]/d;if(f){for(let c=i;c<n;c++)A[r][c]-=f*A[i][c];z[r]-=f*z[i]}}}
  const x=new Float64Array(n);for(let i=n-1;i>=0;i--){let s=z[i];for(let c=i+1;c<n;c++)s-=A[i][c]*x[c];x[i]=s/(A[i][i]||1e-30)}return x}
-function step(){const M=NN+nv,nl=comps.some(c=>c.t=='D'||c.t=='E');let x;
+function step(){const M=NN+nv,nl=comps.some(c=>c.t=='D'||c.t=='E'||c.t=='Q'||c.t=='U');let x;
  for(let it=0;it<(nl?60:1);it++){const A=Array.from({length:M},()=>new Float64Array(M)),z=new Float64Array(M);A[0][0]=1;for(let i=1;i<NN;i++)A[i][i]+=1e-12;
   const G=(a,b,g)=>{A[a][a]+=g;A[b][b]+=g;A[a][b]-=g;A[b][a]-=g};
   for(const c of comps){if(c.t=='G')continue;const[a,b]=c.n;
-   if(c.t=='R')G(a,b,1/c.v);else if(c.t=='M')G(a,b,1e-7);else if(c.t=='N')G(a,b,1e3);else if(c.t=='S')G(a,b,c.on?1e3:1e-9);else if(c.t=='F')G(a,b,c.blown?1e-9:1/c.v);else if(c.t=='B'||c.t=='T')G(a,b,1/c.v);else if(c.t=='Q'){const [cc,bb,ee]=c.n;G(cc,ee,(X[bb]-X[ee])>.65?.02:1e-9)}else if(c.t=='U'){const [dd,gg,ss]=c.n;G(dd,ss,(X[gg]-X[ss])>2.5?.08:1e-9)}
+   const safeR=(Number.isFinite(c.v)&&Math.abs(c.v)>1e-9)?c.v:1000;
+   if(c.t=='R')G(a,b,1/safeR);else if(c.t=='M')G(a,b,1e-7);else if(c.t=='N')G(a,b,1e3);else if(c.t=='S')G(a,b,c.on?1e3:1e-9);else if(c.t=='F')G(a,b,c.blown?1e-9:1/safeR);else if(c.t=='B'||c.t=='T')G(a,b,1/safeR);else if(c.t=='Q'){
+    const [cc,bb,ee]=c.n;
+    const vbe=Math.max(0,Math.min(.82,c.vd||0));
+    const eBe=Math.exp(Math.min(35,vbe/.02585));
+    const gBe=1e-12/.02585*eBe+1e-9;
+    const iBe=1e-12*(eBe-1)-gBe*vbe;
+    G(bb,ee,gBe);z[bb]-=iBe;z[ee]+=iBe;
+    const vce=Math.max(0,(it===0?X[cc]-X[ee]:x[cc]-x[ee]));
+    const active=(vbe>.55&&vce>.2)?1:0;
+    const gm=active?(124*gBe):0;
+    const gCe=active?.02:1e-9;
+    A[cc][bb]+=gm;A[ee][bb]-=gm;A[cc][ee]-=gm;A[ee][ee]+=gm;
+    G(cc,ee,gCe);
+   }else if(c.t=='U'){
+    const [dd,gg,ss]=c.n;
+    const vgs=it===0?X[gg]-X[ss]:x[gg]-x[ss];
+    const vds=it===0?X[dd]-X[ss]:x[dd]-x[ss];
+    const sat=vgs>2.5&&vds>0.2;
+    G(dd,ss,sat?.08:1e-9);
+    if(sat){const gm=0.05;A[dd][gg]+=gm;A[ss][gg]-=gm;A[dd][ss]-=gm;A[ss][ss]+=gm;}
+   }
    else if(c.t=='C'){const g=c.v/dt;G(a,b,g);z[a]+=g*c.vp;z[b]-=g*c.vp}
    else if(c.t=='L'){G(a,b,dt/c.v);z[a]-=c.il;z[b]+=c.il}
    else if(c.t=='I'){z[a]-=c.v;z[b]+=c.v}
    else if(c.t=='V'||c.t=='A'){const k=c.k;A[a][k]+=1;A[b][k]-=1;A[k][a]+=1;A[k][b]-=1;z[k]=src(c,T+dt)}
    else{const d=c.t=='D',nt=d?.02585:.0517,Is=d?1e-12:1e-18,e=Math.exp(c.vd/nt),g=Is/nt*e+1e-12,ie=Is*(e-1)-g*c.vd;G(a,b,g);z[a]-=ie;z[b]+=ie}}
   x=solve(A,z);let ok=true;
-  for(const c of comps)if(c.t=='D'||c.t=='E'){const dv=x[c.n[0]]-x[c.n[1]]-c.vd;if(Math.abs(dv)>1e-6)ok=false;c.vd=Math.max(-60,Math.min(c.t=='D'?.9:3.5,c.vd+Math.max(-.15,Math.min(.15,dv))))}
+  for(const c of comps){
+   if(c.t=='D'||c.t=='E'){const dv=x[c.n[0]]-x[c.n[1]]-c.vd;if(Math.abs(dv)>1e-6)ok=false;c.vd=Math.max(-60,Math.min(c.t=='D'?.9:3.5,c.vd+Math.max(-.15,Math.min(.15,dv))))}
+   else if(c.t=='Q'){const [cc,bb,ee]=c.n;const dv=(x[bb]-x[ee])-(c.vd||0);if(Math.abs(dv)>1e-5)ok=false;c.vd=Math.max(-5,Math.min(.82,(c.vd||0)+Math.max(-.1,Math.min(.1,dv))))}
+  }
   if(ok)break}
  for(const c of comps){if(c.t=='G')continue;const[a,b]=c.n,v=x[a]-x[b];
-  if(c.t=='R'||c.t=='B'||c.t=='T')c.i=v/c.v;else if(c.t=='F'){c.i=v*(c.blown?1e-9:1/c.v);if(Math.abs(c.i)>5)c.blown=true}else if(c.t=='Q'){const [cc,bb,ee]=c.n;c.i=(X[bb]-X[ee])>.65?(X[cc]-X[ee])*.02:0}else if(c.t=='U'){const [dd,gg,ss]=c.n;c.i=(X[gg]-X[ss])>2.5?(X[dd]-X[ss])*.08:0}else if(c.t=='M')c.i=v*1e-7;else if(c.t=='N')c.i=v*1e3;else if(c.t=='S')c.i=v*(c.on?1e3:1e-9);else if(c.t=='C'){c.i=c.v/dt*(v-c.vp);c.vp=v}
+  const safeR=(Number.isFinite(c.v)&&Math.abs(c.v)>1e-9)?c.v:1000;
+  if(c.t=='R'||c.t=='B'||c.t=='T')c.i=v/safeR;else if(c.t=='F'){c.i=v*(c.blown?1e-9:1/c.v);if(Math.abs(c.i)>5)c.blown=true}else if(c.t=='Q'){const [cc,bb,ee]=c.n;const vbe=c.vd||0,vce=x[cc]-x[ee];c.i=(vbe>.55&&vce>.2)?(124*1e-12*(Math.exp(Math.min(35,vbe/.02585))-1)+vce*.02):0}else if(c.t=='U'){const [dd,gg,ss]=c.n;c.i=(x[gg]-x[ss])>2.5?(x[dd]-x[ss])*.08:0}else if(c.t=='M')c.i=v*1e-7;else if(c.t=='N')c.i=v*1e3;else if(c.t=='S')c.i=v*(c.on?1e3:1e-9);else if(c.t=='C'){c.i=c.v/dt*(v-c.vp);c.vp=v}
   else if(c.t=='L'){c.il+=dt/c.v*v;c.i=c.il}else if(c.t=='I')c.i=c.v;else if(c.t=='V'||c.t=='A')c.i=x[c.k];
   else{const d=c.t=='D';c.i=(d?1e-12:1e-18)*(Math.exp(c.vd/(d?.02585:.0517))-1)}}
  X=x;T+=dt}
@@ -1079,19 +1104,45 @@ frame();
   'Equivalent resistance of 2k and 6k in parallel?'
  ];
 
- const AI_SYSTEM_PROMPT = `You are Circuit AI, a clear, natural, and helpful electrical and electronics engineering assistant inside FreeSim Studio.
-- Speak normally and conversationally. Answer whatever the user actually asks directly.
-- For standalone math, semiconductor, or theory questions (such as transistor alpha/beta gain, KCL/KVL, or equivalent resistance), solve them clearly and do NOT invent unrelated circuit values, series resistances, or currents.
-- Format equations cleanly using $...$ for inline math and $$...$$ for display equations.
-- ONLY include a <CIRCUIT_JSON>...</CIRCUIT_JSON> schematic block when the user explicitly asks to draw, build, wire, plot, sketch, or design a circuit. Never emit <CIRCUIT_JSON> for pure formula or calculation questions unless asked to draw a circuit.
-When drawing a circuit, allowed component types (t) are: "R" (resistor, v in Ohms), "C" (capacitor, v in Farads), "L" (inductor, v in Henries), "V" (DC voltage, v in Volts), "A" (AC source, v amplitude in V, f in Hz, w: 0=sine,1=square,2=triangle,3=sawtooth), "I" (current source, v in Amps), "D" (diode), "E" (LED), "S" (switch, on: true/false), "G" (ground).
-Pin positions: r=0 -> [x-2,y] and [x+2,y]; r=1 -> [x,y-2] and [x,y+2]; Ground -> [x,y].
+ const AI_SYSTEM_PROMPT = `You are Circuit AI inside FreeSim Studio, an electrical and electronics engineering lab.
+- Reply in the user's language (Arabic or English) clearly, concisely, and accurately.
+- Solve standalone math, circuit analysis, or semiconductor questions directly without inventing fake circuit values.
+- Use $...$ for inline math and $$...$$ for display equations.
+- ONLY include <CIRCUIT_JSON>...</CIRCUIT_JSON> when the user asks to draw, build, design, wire, sketch, plot, or simulate a circuit (e.g., "draw", "build", "design", "wire", "plot", "ارسم", "صمم", "ابني", "وصل", "دائرة").
+
+Rules for rock-solid <CIRCUIT_JSON> schematics:
+1. Always include a Ground component {"t":"G","x":14,"y":14,"r":0,"v":0} and connect all return paths to Ground.
+2. Never create floating pins, short-circuited ideal voltage sources, or a current source in an open ungrounded branch.
+3. Keep components cleanly spaced on even grid coordinates (x, y multiples of 2, such as 6, 10, 14, 18, 22) with no overlapping components, and prefer a single supply rail unless two supplies are explicitly requested.
+4. Component types (t):
+   - "R": resistor, v in Ohms (> 0)
+   - "C": capacitor, v in Farads (> 0)
+   - "L": inductor, v in Henries (> 0)
+   - "V": DC voltage source, v in Volts
+   - "A": AC function generator, v amplitude in V, f in Hz (> 0), w (0=sine, 1=square, 2=triangle, 3=sawtooth)
+   - "I": DC current source, v in Amps (paired with a load resistor to ground)
+   - "D": diode, "E": LED, "S": switch (on: true/false), "G": ground
+   - "Q": NPN transistor (r=0: collector [x, y-2], base [x-2, y], emitter [x+2, y])
+5. Exact pin coordinates:
+   - r=0 (horizontal): pins at [x-2, y] and [x+2, y]
+   - r=1 (vertical): pins at [x, y-2] and [x, y+2]
+   - "G": pin at [x, y]
+6. Every wire [x1, y1, x2, y2] must be horizontal or vertical and land directly on exact pins or connected wire endpoints.
+
 <CIRCUIT_JSON>
 {
   "winMs": 20,
-  "comps": [{"t":"V","x":6,"y":10,"r":1,"v":12}],
-  "wires": [[6,8,6,6],[6,6,10,6]],
-  "probes": [{"x":6,"y":7},{"x":10,"y":7}]
+  "comps": [
+    {"t":"V","x":6,"y":10,"r":1,"v":12},
+    {"t":"R","x":10,"y":6,"r":0,"v":2000},
+    {"t":"R","x":14,"y":10,"r":1,"v":4000},
+    {"t":"G","x":14,"y":14,"r":0,"v":0}
+  ],
+  "wires": [
+    [6,8,6,6],[6,6,8,6],[12,6,14,6],[14,6,14,8],
+    [6,12,6,14],[6,14,14,14],[14,12,14,14]
+  ],
+  "probes": [{"x":6,"y":7},{"x":14,"y":7}]
 }
 </CIRCUIT_JSON>`;
 
@@ -1164,33 +1215,134 @@ Pin positions: r=0 -> [x-2,y] and [x+2,y]; r=1 -> [x,y-2] and [x,y+2]; Ground ->
   return{winMs,comps:cList,wires:wList,probes:pList.slice(0,4)};
  }
 
+ function sanitizeAndWireSpec(rawSpec){
+  const allowed=new Set(Object.keys(NAME));
+  const cList=rawSpec.comps
+   .filter(c=>c&&allowed.has(c.t)&&Number.isFinite(+c.x)&&Number.isFinite(+c.y))
+   .map(c=>{
+    const t=c.t;
+    let v=Number.isFinite(+c.v)?+c.v:(DEF[t]??0);
+    if((t==='R'||t==='C'||t==='L'||t==='F'||t==='B'||t==='T')&&!(v>0)){
+     v=DEF[t]||1000;
+    }
+    const f=Number.isFinite(+c.f)&&+c.f>0?+c.f:60;
+    return{
+     t,
+     x:Math.round(+c.x),
+     y:Math.round(+c.y),
+     r:((Math.round(+(c.r||0))%4)+4)%4,
+     v,
+     f,
+     w:Number.isFinite(+c.w)?Math.round(+c.w):0,
+     o:Number.isFinite(+c.o)?+c.o:0,
+     on:c.on!==false
+    };
+   });
+  if(!cList.length)return null;
+
+  let gComp=cList.find(c=>c.t==='G');
+  if(!gComp){
+   const maxX=cList.reduce((m,c)=>Math.max(m,c.x),14);
+   gComp={t:'G',x:maxX,y:14,r:0,v:0,f:60,w:0,on:true};
+   cList.push(gComp);
+  }
+
+  const usedXY=new Set();
+  for(const c of cList){
+   if(c.t==='G')continue;
+   while(usedXY.has(`${c.x},${c.y}`)){c.x+=4;}
+   usedXY.add(`${c.x},${c.y}`);
+  }
+
+  const wList=[];
+  const pushSeg=(ax,ay,bx,by)=>{
+   if(ax===bx&&ay===by)return;
+   if(!wList.some(w=>(w[0]===ax&&w[1]===ay&&w[2]===bx&&w[3]===by)||(w[2]===ax&&w[3]===ay&&w[0]===bx&&w[1]===by))){
+    wList.push([ax,ay,bx,by]);
+   }
+  };
+  const pushOrth=(x1,y1,x2,y2)=>{
+   let px=Math.round(x1),py=Math.round(y1);
+   const tx=Math.round(x2),ty=Math.round(y2);
+   if(px===tx&&py===ty)return;
+   while(px!==tx){const nx=px+Math.sign(tx-px);pushSeg(px,py,nx,py);px=nx;}
+   while(py!==ty){const ny=py+Math.sign(ty-py);pushSeg(px,py,px,ny);py=ny;}
+  };
+
+  for(const w of rawSpec.wires){
+   if(Array.isArray(w)&&w.length===4&&w.every(n=>Number.isFinite(+n))){
+    pushOrth(w[0],w[1],w[2],w[3]);
+   }
+  }
+
+  // Snap any pin within 1 grid unit of a wire endpoint/segment directly to that point,
+  // and connect any completely isolated pin to the nearest node so circuits stay closed.
+  const endpointList=()=>wList.flatMap(w=>[[w[0],w[1]],[w[2],w[3]]]);
+  const nearPoint=(px,py,maxDist)=>{
+   let best=null,bd=maxDist;
+   for(const [ex,ey] of endpointList()){
+    const d=Math.hypot(px-ex,py-ey);
+    if(d>0&&d<=bd){bd=d;best=[ex,ey];}
+   }
+   return best;
+  };
+
+  for(const c of cList){
+   if(c.t==='G')continue;
+   const ps=pins(c);
+   for(const [px,py] of ps){
+    const hasExact=wList.some(w=>(w[0]===px&&w[1]===py)||(w[2]===px&&w[3]===py));
+    if(hasExact)continue;
+    const close=nearPoint(px,py,1.5);
+    if(close){
+     pushOrth(px,py,close[0],close[1]);
+    }else{
+     pushOrth(px,py,px,gComp.y);
+     pushOrth(px,gComp.y,gComp.x,gComp.y);
+    }
+   }
+  }
+  pushOrth(gComp.x,gComp.y,gComp.x,gComp.y);
+  if(wList.length===0){
+   const first=cList.find(c=>c.t!=='G');
+   if(first){
+    const ps=pins(first);
+    pushOrth(ps[0][0],ps[0][1],gComp.x,gComp.y);
+   }
+  }
+
+  return{cList,wList};
+ }
+
  function applyCircuitSpec(spec){
   if(!spec||!Array.isArray(spec.comps)||!Array.isArray(spec.wires))return false;
-  const allowed=new Set(Object.keys(NAME));
-  comps=spec.comps
-   .filter(c=>c&&allowed.has(c.t)&&Number.isFinite(+c.x)&&Number.isFinite(+c.y))
-   .map(c=>({
-    t:c.t,
-    x:Math.round(+c.x),
-    y:Math.round(+c.y),
-    r:((Math.round(+(c.r||0))%4)+4)%4,
-    v:Number.isFinite(+c.v)?+c.v:(DEF[c.t]??0),
-    f:Number.isFinite(+c.f)&&+c.f>0?+c.f:60,
-    w:Number.isFinite(+c.w)?Math.round(+c.w):0,
-    o:Number.isFinite(+c.o)?+c.o:0,
-    on:c.on!==false
-   }));
-  if(!comps.some(c=>c.t==='G')){
-   const maxX=comps.reduce((m,c)=>Math.max(m,c.x),10);
-   comps.push({t:'G',x:maxX,y:14,r:0,v:0,f:60,w:0,on:true});
-  }
-  wires=spec.wires
-   .filter(w=>Array.isArray(w)&&w.length===4&&w.every(n=>Number.isFinite(+n)))
-   .map(w=>w.map(n=>Math.round(+n)));
-  probes=(Array.isArray(spec.probes)?spec.probes:[])
+  const cleaned=sanitizeAndWireSpec(spec);
+  if(!cleaned)return false;
+  comps=cleaned.cList;
+  wires=cleaned.wList;
+  let rawProbes=(Array.isArray(spec.probes)?spec.probes:[])
    .slice(0,4)
    .filter(p=>p&&Number.isFinite(+p.x)&&Number.isFinite(+p.y))
    .map(p=>({x:Math.round(+p.x),y:Math.round(+p.y),h:[]}));
+  if(!rawProbes.length){
+   const seenN=new Set([0]);
+   const autoPts=[];
+   for(const c of comps){
+    if(c.t==='G')continue;
+    for(const [px,py] of pins(c)){
+     const k=K(px,py);
+     const r=par[k]!==undefined?ix[fd(k)]:-1;
+     if(r>0&&!seenN.has(r)){
+      seenN.add(r);
+      autoPts.push({x:px,y:py,h:[]});
+      if(autoPts.length>=3)break;
+     }
+    }
+    if(autoPts.length>=3)break;
+   }
+   rawProbes=autoPts;
+  }
+  probes=rawProbes;
   panX=0;panY=0;zoom=1;
   const wm=String(spec.winMs||20);
   if(['5','20','50','200','1000'].includes(wm))$('win').value=wm;
@@ -1202,7 +1354,7 @@ Pin positions: r=0 -> [x-2,y] and [x+2,y]; r=1 -> [x,y-2] and [x,y+2]; Ground ->
  }
 
  function wantsCircuitAction(promptText){
-  return /\b(draw|build|make|create|plot|sketch|show|generate|design|wire|put)\b.*\b(circuit|filter|divider|rectifier|led|rc|rl|lc|schematic)\b/i.test(promptText);
+  return /(\b(draw|build|make|create|plot|sketch|show|generate|design|wire|put)\b.*\b(circuit|filter|divider|rectifier|led|rc|rl|lc|schematic|transistor|bjt|mosfet)\b)|(ارسم|صمم|ابني|أبني|وصل|وصّل|دائرة|دارة)/i.test(promptText);
  }
 
  function solveOffline(rawText){
@@ -1438,6 +1590,10 @@ Pin positions: r=0 -> [x-2,y] and [x+2,y]; r=1 -> [x,y-2] and [x,y+2]; Ground ->
   });
 
   let safe=escapeHtml(text);
+  safe=safe.replace(/^###\s+(.+)$/gm,'<div style="font-weight:700;color:#7dd3fc;margin:6px 0 3px">$1</div>');
+  safe=safe.replace(/^##\s+(.+)$/gm,'<div style="font-weight:700;color:#38bdf8;margin:7px 0 4px">$1</div>');
+  safe=safe.replace(/^[*-]\s+(.+)$/gm,'<div style="padding-left:10px;margin:2px 0">• $1</div>');
+  safe=safe.replace(/^---$/gm,'<hr style="border:0;border-top:1px solid #192233;margin:6px 0">');
   safe=safe.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
   safe=safe.replace(/\n/g,'<br>');
   return safe.replace(/@@MATH_(\d+)@@/g,(_,idx)=>tokens[Number(idx)]||'');
