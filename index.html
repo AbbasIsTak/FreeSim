@@ -12,7 +12,7 @@ section{display:flex;flex-direction:column;min-width:0;min-height:0}canvas{width
 #pr label{display:block;margin:6px 0 2px}#pr input,#pr select{width:100%;box-sizing:border-box}#pr p{color:#9ca3af;line-height:1.4}
 @media(max-width:700px){main{grid-template-columns:1fr;grid-template-rows:auto 1fr auto}#pal{flex-direction:row;flex-wrap:wrap}}
 </style></head><body>
-<header><b>⚡ FreeSim</b><button id=run>⏸ Pause</button><button id=rst>↺ Reset</button>
+<header><b>⚡ Electrical-use</b><button id=run>⏸ Pause</button><button id=rst>↺ Reset</button>
 <select id=ex></select><select id=win title="Scope time window"><option>5<option selected>20<option>50<option>200<option>1000</select><span>ms window</span><button id=clr>🗑 Clear</button><button id=bend title="Flip wire corner (Space)">⤢ Bend</button><span id=st></span></header>
 <main><aside id=pal></aside><section><canvas id=cv></canvas><canvas id=sc></canvas></section><aside id=pr></aside></main>
 <script>
