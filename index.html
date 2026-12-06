@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>FreeSim Studio – Electrical Circuit Lab</title>
+<title>FreeSim Studio v0.0.3 – Electrical Circuit Lab</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -26,6 +26,7 @@
 }
 *, *::before, *::after { box-sizing: inherit; }
 html, body { height: 100%; margin: 0; overflow: hidden; }
+body { height: 100vh; height: 100dvh; }
 body {
   background: var(--bg-main);
   color: var(--text-main);
@@ -368,7 +369,7 @@ canvas { width: 100%; display: block; touch-action: none; }
 #toast.show { opacity: 1; }
 
 /* Mobile & Tablet Responsive Layout */
-@media (max-width: 768px) {
+@media (max-width: 900px), (max-width: 1100px) and (orientation: portrait) {
   body { font-size: 12px; }
   .mobile-only { display: inline-flex; }
   header {
@@ -441,10 +442,41 @@ canvas { width: 100%; display: block; touch-action: none; }
   }
   #sc { height: 96px; }
 }
+
+/* ---- v0.0.1 add-on ---- */
+#ver{position:fixed;right:8px;bottom:6px;z-index:25;font-size:11px;color:var(--text-muted);background:var(--bg-card);border:1px solid var(--border);border-radius:999px;padding:2px 9px;cursor:pointer;opacity:.9}
+#ver:hover{color:var(--accent);border-color:var(--accent)}
+.fsmodal{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center;z-index:70;padding:10px}
+.fsmodal.open{display:flex}
+.fsbox{background:var(--bg-panel);border:1px solid var(--border);border-radius:12px;width:100%;max-width:460px;max-height:88vh;max-height:88dvh;overflow:auto;padding:14px 16px;box-shadow:0 14px 50px rgba(0,0,0,.6)}
+.fsbox h3{margin:0 0 8px;font-size:16px;color:var(--accent);display:flex;justify-content:space-between;align-items:center}
+.fsbox h4{margin:12px 0 4px;color:var(--cyan);font-size:13px}
+.fsbox ul{margin:4px 0;padding-left:18px}.fsbox li{margin:3px 0}
+.tabs{display:flex;gap:5px;margin:6px 0 10px}.tabs button{flex:1;justify-content:center}
+.crow{display:flex;gap:6px;align-items:center;margin:6px 0}.crow>*{min-width:0}.crow input{flex:1}.crow span{width:78px;flex:none;color:var(--text-muted);font-size:12px}
+.cres{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-top:8px;font-variant-numeric:tabular-nums;line-height:1.6;word-break:break-word}
+.cres b{color:#6ee7b7}
+#insp{position:absolute;top:8px;left:8px;z-index:6;width:268px;max-width:calc(100% - 16px);max-height:calc(100% - 16px);overflow:auto;background:rgba(7,10,16,.96);border:1px solid var(--border);border-radius:10px;padding:8px 10px;display:none;box-shadow:0 8px 30px rgba(0,0,0,.55)}
+#insp .ih{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;color:var(--accent)}
+#insp .ih button{padding:3px 8px;min-height:30px}
+#insp .if{display:flex;align-items:center;gap:6px;margin:5px 0}
+#insp .if span{width:88px;flex:none;font-size:12px;color:var(--text-muted)}
+#insp .if input[type=text],#insp .if select{flex:1;min-width:0}
+#insp .if input[type=range]{flex:1;padding:0}
+#insp .if em{font-style:normal;color:var(--amber);width:20px}
+#insp .ro{margin-top:6px;padding-top:6px;border-top:1px solid var(--border);color:#fde68a;font-size:12px;font-variant-numeric:tabular-nums}
+@media (max-width:900px),(max-width:1100px) and (orientation:portrait){
+ #insp{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;max-width:none;max-height:46vh;border-radius:14px 14px 0 0;z-index:35;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+ #insp input[type=text],#insp select,.fsbox input,.fsbox select{font-size:16px}
+ #ver{bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+}
+@media (pointer:coarse){button,select{min-height:38px;touch-action:manipulation}#pal button{min-height:42px}}
+@media (max-width:1100px),(pointer:coarse){.mobile-only{display:inline-flex}}
 </style>
 </head>
 <body>
 <div id="toast"></div>
+<div id="ver" title="What's new">v0.0.3</div>
 
 <header>
   <b>⚡ FreeSim</b>
@@ -471,6 +503,12 @@ canvas { width: 100%; display: block; touch-action: none; }
   <button id="loadfile" title="Import circuit JSON">⇧ Import</button>
   <input id="filepick" type="file" accept="application/json,.json" hidden>
   <button id="bend" title="Flip wire corner (B)">⤢ Bend</button>
+  <button id="wnBtn" title="What's new">✨ What's new</button>
+  <button id="calcBtn" title="Calculator">🧮 Calc</button>
+  <button id="panBtn" class="mobile-only" title="Pan mode">✋ Pan</button>
+  <button id="zinBtn" class="mobile-only" title="Zoom in">＋</button>
+  <button id="zoutBtn" class="mobile-only" title="Zoom out">－</button>
+  <button id="fitBtn" class="mobile-only" title="Reset view">⌂ Fit</button>
   <span id="st"></span>
 </header>
 <main>
@@ -526,7 +564,7 @@ const K=(x,y)=>(y+5000)*10000+(x+5000);
 function fd(k){if(par[k]===undefined)par[k]=k;while(par[k]!==k){par[k]=par[par[k]];k=par[k]}return k}
 function un(a,b){a=fd(a);b=fd(b);if(a!==b)par[a]=b}
 const rot=(dx,dy,r)=>{const c=[1,0,-1,0][r],s=[0,1,0,-1][r];return[dx*c-dy*s,dx*s+dy*c]};
-function pins(c){if(c.t=='G')return[[c.x,c.y]];if(c.t=='Q'||c.t=='U'){const a=rot(-2,0,c.r),b=rot(2,0,c.r),d=rot(0,-2,c.r);return[[c.x+d[0],c.y+d[1]],[c.x+a[0],c.y+a[1]],[c.x+b[0],c.y+b[1]]]};const a=rot(-2,0,c.r),b=rot(2,0,c.r);return[[c.x+a[0],c.y+a[1]],[c.x+b[0],c.y+b[1]]]}
+function pins(c){if(c.t=='G')return[[c.x,c.y]];if(c.t=='O'){const a=rot(2,0,c.r),b=rot(-2,-1,c.r),d=rot(-2,1,c.r);return[[c.x+a[0],c.y+a[1]],[c.x+b[0],c.y+b[1]],[c.x+d[0],c.y+d[1]]]}if(c.t=='Q'||c.t=='U'||c.t=='P'){const a=rot(-2,0,c.r),b=rot(2,0,c.r),d=rot(0,-2,c.r);return[[c.x+d[0],c.y+d[1]],[c.x+a[0],c.y+a[1]],[c.x+b[0],c.y+b[1]]]};const a=rot(-2,0,c.r),b=rot(2,0,c.r);return[[c.x+a[0],c.y+a[1]],[c.x+b[0],c.y+b[1]]]}
 function nid(x,y){const k=K(x,y);return par[k]===undefined?-1:ix[fd(k)]}
 function build(){par={};ix={};wires.forEach(w=>un(K(w[0],w[1]),K(w[2],w[3])));let gr=null;
  comps.forEach(c=>{c.p=pins(c).map(p=>{const k=K(p[0],p[1]);fd(k);return k});if(c.t=='G'){if(gr===null)gr=c.p[0];else un(gr,c.p[0])}});
@@ -538,12 +576,12 @@ function src(c,t){if(c.t=='V')return c.v;const p=(t*c.f)%1;return(c.o||0)+c.v*(c
 function solve(A,z){const n=z.length;for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[p][i]))p=r;[A[i],A[p]]=[A[p],A[i]];[z[i],z[p]]=[z[p],z[i]];const d=A[i][i]||1e-30;
  for(let r=i+1;r<n;r++){const f=A[r][i]/d;if(f){for(let c=i;c<n;c++)A[r][c]-=f*A[i][c];z[r]-=f*z[i]}}}
  const x=new Float64Array(n);for(let i=n-1;i>=0;i--){let s=z[i];for(let c=i+1;c<n;c++)s-=A[i][c]*x[c];x[i]=s/(A[i][i]||1e-30)}return x}
-function step(){const M=NN+nv,nl=comps.some(c=>c.t=='D'||c.t=='E'||c.t=='Q'||c.t=='U');let x;
+function step(){const M=NN+nv,nl=comps.some(c=>c.t=='D'||c.t=='E'||c.t=='Q'||c.t=='U'||c.t=='Z'||c.t=='K'||c.t=='O');let x;
  for(let it=0;it<(nl?60:1);it++){const A=Array.from({length:M},()=>new Float64Array(M)),z=new Float64Array(M);A[0][0]=1;for(let i=1;i<NN;i++)A[i][i]+=1e-12;
   const G=(a,b,g)=>{A[a][a]+=g;A[b][b]+=g;A[a][b]-=g;A[b][a]-=g};
   for(const c of comps){if(c.t=='G')continue;const[a,b]=c.n;
    const safeR=(Number.isFinite(c.v)&&Math.abs(c.v)>1e-9)?c.v:1000;
-   if(c.t=='R')G(a,b,1/safeR);else if(c.t=='M')G(a,b,1e-7);else if(c.t=='N')G(a,b,1e3);else if(c.t=='S')G(a,b,c.on?1e3:1e-9);else if(c.t=='F')G(a,b,c.blown?1e-9:1/safeR);else if(c.t=='B'||c.t=='T')G(a,b,1/safeR);else if(c.t=='Q'){
+   if(c.t=='R'||c.t=='H')G(a,b,1/safeR);else if(c.t=='P'){const [w0,p1,p2]=c.n,pp=Math.min(.999,Math.max(.001,c.pos??.5));G(p1,w0,1/(safeR*pp));G(w0,p2,1/(safeR*(1-pp)))}else if(c.t=='O'){const [o,nn,pn]=c.n,vin=(it===0?X[pn]-X[nn]:x[pn]-x[nn])||0,Vs=12,Av=1e5,th=Math.tanh(Av*vin/Vs),g=Av*(1-th*th)+1e-6;A[o][o]+=1;A[o][pn]-=g;A[o][nn]+=g;z[o]+=Vs*th-g*vin;c.vd=vin}else if(c.t=='M')G(a,b,1e-7);else if(c.t=='N')G(a,b,1e3);else if(c.t=='S')G(a,b,c.on?1e3:1e-9);else if(c.t=='F')G(a,b,c.blown?1e-9:1/safeR);else if(c.t=='B'||c.t=='T')G(a,b,1/safeR);else if(c.t=='Q'){
     const [cc,bb,ee]=c.n;
     const vbe=Math.max(0,Math.min(.82,c.vd||0));
     const eBe=Math.exp(Math.min(35,vbe/.02585));
@@ -568,28 +606,33 @@ function step(){const M=NN+nv,nl=comps.some(c=>c.t=='D'||c.t=='E'||c.t=='Q'||c.t
    else if(c.t=='L'){G(a,b,dt/c.v);z[a]-=c.il;z[b]+=c.il}
    else if(c.t=='I'){z[a]-=c.v;z[b]+=c.v}
    else if(c.t=='V'||c.t=='A'){const k=c.k;A[a][k]+=1;A[b][k]-=1;A[k][a]+=1;A[k][b]-=1;z[k]=src(c,T+dt)}
-   else{const d=c.t=='D',nt=d?.02585:.0517,Is=d?1e-12:1e-18,e=Math.exp(c.vd/nt),g=Is/nt*e+1e-12,ie=Is*(e-1)-g*c.vd;G(a,b,g);z[a]-=ie;z[b]+=ie}}
+   else if(c.t=='Z'){const nt=.02585,Vz=c.v||5.1,nr=.03,v=c.vd,e1=Math.exp(Math.min(35,v/nt)),e2=Math.exp(Math.min(14,(-v-Vz)/nr)),g=1e-12/nt*e1+1e-3/nr*e2+1e-12,ie=(1e-12*(e1-1)-1e-3*e2)-g*v;G(a,b,g);z[a]-=ie;z[b]+=ie}else if(c.t=='K'){const nt=.02585,v=c.vd,e=Math.exp(Math.min(35,v/nt)),g=1e-8/nt*e+1e-12,ie=1e-8*(e-1)-g*v;G(a,b,g);z[a]-=ie;z[b]+=ie}else{const d=c.t=='D',nt=d?.02585:.0517,Is=d?1e-12:1e-18,e=Math.exp(c.vd/nt),g=Is/nt*e+1e-12,ie=Is*(e-1)-g*c.vd;G(a,b,g);z[a]-=ie;z[b]+=ie}}
   x=solve(A,z);let ok=true;
   for(const c of comps){
-   if(c.t=='D'||c.t=='E'){const dv=x[c.n[0]]-x[c.n[1]]-c.vd;if(Math.abs(dv)>1e-6)ok=false;c.vd=Math.max(-60,Math.min(c.t=='D'?.9:3.5,c.vd+Math.max(-.15,Math.min(.15,dv))))}
-   else if(c.t=='Q'){const [cc,bb,ee]=c.n;const dv=(x[bb]-x[ee])-(c.vd||0);if(Math.abs(dv)>1e-5)ok=false;c.vd=Math.max(-5,Math.min(.82,(c.vd||0)+Math.max(-.1,Math.min(.1,dv))))}
+   if(c.t=='D'||c.t=='E'||c.t=='Z'||c.t=='K'){const dv=x[c.n[0]]-x[c.n[1]]-c.vd;if(Math.abs(dv)>1e-6)ok=false;c.vd=Math.max(-60,Math.min(c.t=='E'?3.5:.9,c.vd+Math.max(-.15,Math.min(.15,dv))))}
+   else if(c.t=='O'){const dv=(x[c.n[2]]-x[c.n[1]])-(c.vd||0);if(Math.abs(dv)>1e-7)ok=false}else if(c.t=='Q'){const [cc,bb,ee]=c.n;const dv=(x[bb]-x[ee])-(c.vd||0);if(Math.abs(dv)>1e-5)ok=false;c.vd=Math.max(-5,Math.min(.82,(c.vd||0)+Math.max(-.1,Math.min(.1,dv))))}
   }
   if(ok)break}
  for(const c of comps){if(c.t=='G')continue;const[a,b]=c.n,v=x[a]-x[b];
   const safeR=(Number.isFinite(c.v)&&Math.abs(c.v)>1e-9)?c.v:1000;
-  if(c.t=='R'||c.t=='B'||c.t=='T')c.i=v/safeR;else if(c.t=='F'){c.i=v*(c.blown?1e-9:1/c.v);if(Math.abs(c.i)>5)c.blown=true}else if(c.t=='Q'){const [cc,bb,ee]=c.n;const vbe=c.vd||0,vce=x[cc]-x[ee];c.i=(vbe>.55&&vce>.2)?(124*1e-12*(Math.exp(Math.min(35,vbe/.02585))-1)+vce*.02):0}else if(c.t=='U'){const [dd,gg,ss]=c.n;c.i=(x[gg]-x[ss])>2.5?(x[dd]-x[ss])*.08:0}else if(c.t=='M')c.i=v*1e-7;else if(c.t=='N')c.i=v*1e3;else if(c.t=='S')c.i=v*(c.on?1e3:1e-9);else if(c.t=='C'){c.i=c.v/dt*(v-c.vp);c.vp=v}
+  if(c.t=='R'||c.t=='B'||c.t=='T'||c.t=='H')c.i=v/safeR;else if(c.t=='P'){const pp=Math.min(.999,Math.max(.001,c.pos??.5));c.i=(x[c.n[1]]-x[c.n[0]])/(safeR*pp)}else if(c.t=='O'){c.i=12*Math.tanh(1e5*(c.vd||0)/12)-x[c.n[0]]}else if(c.t=='F'){c.i=v*(c.blown?1e-9:1/c.v);if(Math.abs(c.i)>5)c.blown=true}else if(c.t=='Q'){const [cc,bb,ee]=c.n;const vbe=c.vd||0,vce=x[cc]-x[ee];c.i=(vbe>.55&&vce>.2)?(124*1e-12*(Math.exp(Math.min(35,vbe/.02585))-1)+vce*.02):0}else if(c.t=='U'){const [dd,gg,ss]=c.n;c.i=(x[gg]-x[ss])>2.5?(x[dd]-x[ss])*.08:0}else if(c.t=='M')c.i=v*1e-7;else if(c.t=='N')c.i=v*1e3;else if(c.t=='S')c.i=v*(c.on?1e3:1e-9);else if(c.t=='C'){c.i=c.v/dt*(v-c.vp);c.vp=v}
   else if(c.t=='L'){c.il+=dt/c.v*v;c.i=c.il}else if(c.t=='I')c.i=c.v;else if(c.t=='V'||c.t=='A')c.i=x[c.k];
-  else{const d=c.t=='D';c.i=(d?1e-12:1e-18)*(Math.exp(c.vd/(d?.02585:.0517))-1)}}
+  else if(c.t=='Z'){c.i=1e-12*(Math.exp(Math.min(35,c.vd/.02585))-1)-1e-3*Math.exp(Math.min(14,(-c.vd-(c.v||5.1))/.03))}else if(c.t=='K'){c.i=1e-8*(Math.exp(Math.min(35,c.vd/.02585))-1)}else{const d=c.t=='D';c.i=(d?1e-12:1e-18)*(Math.exp(c.vd/(d?.02585:.0517))-1)}}
  X=x;T+=dt}
 //SIM-END
 </script>
 
 <script>
 const $=id=>document.getElementById(id),G=20,W=800,SPF=100,cv=$('cv'),sc=$('sc'),x=cv.getContext('2d'),sx=sc.getContext('2d');
-let NAME={R:'Resistor',C:'Capacitor',L:'Inductor',V:'DC Source',A:'Function Gen',I:'Current Source',D:'Diode',E:'LED',S:'Switch',M:'Voltmeter',N:'Ammeter',G:'Ground',F:'Fuse',B:'Lamp',T:'Thermistor',Q:'NPN Transistor',U:'N-MOSFET'},
-UN={R:'Ω',C:'F',L:'H',V:'V',A:'V amplitude',I:'A',F:'Ω',B:'Ω',T:'Ω'},DEF={R:1000,C:1e-6,L:.1,V:5,A:5,I:.01,F:.05,B:12,T:1000},COL=['#10b981','#38bdf8','#f59e0b','#f43f5e'];
+let NAME={R:'Resistor',C:'Capacitor',L:'Inductor',V:'DC Source',A:'AC Source',I:'Current Source',D:'Diode',E:'LED',S:'Switch',M:'Voltmeter',N:'Ammeter',G:'Ground',F:'Fuse',B:'Lamp',T:'Thermistor',Q:'NPN Transistor',U:'N-MOSFET',Z:'Zener Diode',K:'Schottky Diode',P:'Potentiometer',O:'Op-Amp',H:'Photoresistor'},
+UN={R:'Ω',C:'F',L:'H',V:'V',A:'V amplitude',I:'A',F:'Ω',B:'Ω',T:'Ω',Z:'V',P:'Ω',H:'Ω'},DEF={R:1000,C:1e-6,L:.1,V:5,A:5,I:.01,F:.05,B:12,T:1000,Z:5.1,P:10000,H:5000},COL=['#10b981','#38bdf8','#f59e0b','#f43f5e'];
 
 const ICONS = {
+  Z: '<svg viewBox="0 0 24 18"><path d="M1 9h7m0-5v10l8-5zm8-5v10m0-5h7M16 4l2-1.5M16 14l-2 1.5"/></svg>',
+  K: '<svg viewBox="0 0 24 18"><path d="M1 9h7m0-5v10l8-5zm8-5v10m0-5h7M16 4h2v1.5M16 14h-2v-1.5"/></svg>',
+  P: '<svg viewBox="0 0 24 18"><path d="M1 12h4l1.5-3 3 6 3-6 3 6 1.5-3h6M12 1v6m-2-2l2 2 2-2"/></svg>',
+  O: '<svg viewBox="0 0 24 18"><path d="M7 2v14l12-7zM1 6h6M1 12h6M19 9h4"/></svg>',
+  H: '<svg viewBox="0 0 24 18"><rect x="6" y="6" width="12" height="7"/><path d="M1 9.5h5M18 9.5h5M8 1l2 4M13 1l2 4"/></svg>',
   sel: '<svg viewBox="0 0 24 18"><path d="M6 2l11 8-5 1.5L9.5 16z"/></svg>',
   wire: '<svg viewBox="0 0 24 18"><path d="M2 13h7V5h13"/><circle cx="2" cy="13" r="1.5" fill="currentColor"/><circle cx="22" cy="5" r="1.5" fill="currentColor"/></svg>',
   probe: '<svg viewBox="0 0 24 18"><circle cx="12" cy="9" r="5"/><circle cx="12" cy="9" r="1.5" fill="currentColor"/><path d="M12 1v3M12 14v3M4 9h3M17 9h3"/></svg>',
@@ -622,7 +665,7 @@ let undoStack=[],redoStack=[],restoring=false;
 
 function snapState(){
   return JSON.stringify({
-    c:comps.map(({t,x,y,r,v,f,w,on,o,blown})=>({t,x,y,r,v,f,w,on,o,blown})),
+    c:comps.map(({t,x,y,r,v,f,w,on,o,blown,pos})=>({t,x,y,r,v,f,w,on,o,blown,pos})),
     w:wires.map(s=>s.slice()),
     p:probes.map(p=>[p.x,p.y])
   });
@@ -681,6 +724,8 @@ function runOf(i){const q=wires[i],h=q[1]==q[3],run=[i];for(const dir of[0,1]){l
 function setWin(){dt=$('win').value/1000/W;probes.forEach(p=>p.h=[]);resetSim()}
 
 function sym(c){const t=c.t;x.beginPath();
+ if(t=='O'){x.moveTo(-40,-20);x.lineTo(-20,-20);x.moveTo(-40,20);x.lineTo(-20,20);x.moveTo(40,0);x.lineTo(20,0);x.moveTo(-20,-30);x.lineTo(-20,30);x.lineTo(20,0);x.closePath();x.stroke();x.font='bold 12px system-ui';x.fillStyle=x.strokeStyle;x.textAlign='center';x.fillText('-',-13,-16);x.fillText('+',-13,24);return}
+ if(t=='P'){x.moveTo(-40,0);x.lineTo(-24,0);for(let i=0;i<6;i++)x.lineTo(-20+i*8,i%2?8:-8);x.lineTo(24,0);x.lineTo(40,0);x.moveTo(0,-40);x.lineTo(0,-12);x.lineTo(-4,-18);x.moveTo(0,-12);x.lineTo(4,-18);x.stroke();return}
  if(t=='G'){x.moveTo(0,0);x.lineTo(0,10);x.moveTo(-12,10);x.lineTo(12,10);x.moveTo(-8,15);x.lineTo(8,15);x.moveTo(-4,20);x.lineTo(4,20);x.stroke();return}
  if(t=='Q'||t=='U'){
   x.moveTo(-40,0);x.lineTo(-10,0);x.moveTo(-10,-16);x.lineTo(-10,16);
@@ -703,6 +748,8 @@ function sym(c){const t=c.t;x.beginPath();
  else if(t=='V'){x.lineTo(-4,0);x.moveTo(-4,-12);x.lineTo(-4,12);x.moveTo(4,-6);x.lineTo(4,6);x.moveTo(4,0)}
  else if(t=='A'||t=='I'){x.lineTo(-16,0);x.moveTo(16,0);x.arc(0,0,16,0,6.3);x.moveTo(16,0);
   if(t=='A'){x.moveTo(-9,0);x.bezierCurveTo(-5,-12,-2,-12,0,0);x.bezierCurveTo(2,12,5,12,9,0)}else{x.moveTo(-8,0);x.lineTo(8,0);x.lineTo(3,-4);x.moveTo(8,0);x.lineTo(3,4)}x.moveTo(16,0)}
+ else if(t=='Z'||t=='K'){x.lineTo(-8,0);x.moveTo(-8,-10);x.lineTo(-8,10);x.lineTo(8,0);x.closePath();x.moveTo(8,-10);x.lineTo(8,10);if(t=='Z'){x.moveTo(8,-10);x.lineTo(12,-13);x.moveTo(8,10);x.lineTo(4,13)}else{x.moveTo(8,-10);x.lineTo(12,-10);x.lineTo(12,-6);x.moveTo(8,10);x.lineTo(4,10);x.lineTo(4,6)}x.moveTo(8,0)}
+ else if(t=='H'){x.lineTo(-18,0);x.rect(-18,-7,36,14);x.moveTo(-6,-20);x.lineTo(-2,-11);x.moveTo(4,-20);x.lineTo(8,-11);x.moveTo(18,0)}
  else if(t=='D'||t=='E'){x.lineTo(-8,0);x.moveTo(-8,-10);x.lineTo(-8,10);x.lineTo(8,0);x.closePath();x.moveTo(8,-10);x.lineTo(8,10);x.moveTo(8,0);
   if(t=='E'){const b=Math.min(1,Math.abs(c.i)/.015);x.save();x.beginPath();x.moveTo(-8,-10);x.lineTo(-8,10);x.lineTo(8,0);x.closePath();x.fillStyle=`rgba(16,185,129,${.15+b*.85})`;x.shadowColor='#10b981';x.shadowBlur=b*25;x.fill();x.restore();x.beginPath();x.moveTo(-40,0);x.lineTo(-8,0);x.moveTo(-8,-10);x.lineTo(-8,10);x.lineTo(8,0);x.closePath();x.moveTo(8,-10);x.lineTo(8,10);x.moveTo(8,0);x.moveTo(-2,-14);x.lineTo(4,-20);x.moveTo(3,-11);x.lineTo(9,-17);x.moveTo(8,0)}}
  else if(t=='M'||t=='N'){x.lineTo(-16,0);x.moveTo(16,0);x.arc(0,0,16,0,6.3);x.moveTo(16,0);x.font='bold 14px system-ui';x.fillStyle=x.strokeStyle;x.textAlign='center';x.fillText(t=='M'?'V':'A',0,5);x.moveTo(16,0)}
@@ -712,7 +759,7 @@ function sym(c){const t=c.t;x.beginPath();
  else if(t=='T'){x.lineTo(-18,0);x.rect(-18,-7,36,14);x.moveTo(-14,13);x.lineTo(14,-13);x.lineTo(20,-13);x.moveTo(18,0)}
  x.lineTo(40,0);x.stroke()}
 
-function lab(c){return c.t=='Q'?'NPN':c.t=='U'?'MOSFET':c.t=='F'?(c.blown?'BLOWN':'Fuse') : c.t=='M'?eng(X[c.n[0]]-X[c.n[1]])+'V':c.t=='N'?eng(c.i)+'A':c.t=='G'?'':c.t=='S'?(c.on?'ON':'OFF'):c.t=='D'||c.t=='E'?'':c.t=='A'?eng(c.v)+'V '+eng(c.f)+'Hz':eng(c.v)+(UN[c.t][0])}
+function lab(c){return c.t=='O'?'Op-Amp':c.t=='P'?eng(c.v)+'Ω '+Math.round((c.pos??.5)*100)+'%':c.t=='Q'?'NPN':c.t=='U'?'MOSFET':c.t=='F'?(c.blown?'BLOWN':'Fuse') : c.t=='M'?eng(X[c.n[0]]-X[c.n[1]])+'V':c.t=='N'?eng(c.i)+'A':c.t=='G'?'':c.t=='S'?(c.on?'ON':'OFF'):c.t=='D'||c.t=='E'||c.t=='K'?'':c.t=='A'?eng(c.v)+'V '+eng(c.f)+'Hz':eng(c.v)+(UN[c.t][0])}
 function draw(){const w=cv.width=cv.clientWidth,h=cv.height=cv.clientHeight;x.fillStyle='#030508';x.fillRect(0,0,w,h);
  x.save();
  x.translate(panX,panY);
@@ -722,11 +769,8 @@ function draw(){const w=cv.width=cv.clientWidth,h=cv.height=cv.clientHeight;x.fi
  const g0y=Math.floor((-panY/zoom)/G)-1,g1y=Math.ceil((h-panY)/zoom/G)+1;
  for(let i=g0x;i<=g1x;i++)for(let j=g0y;j<=g1y;j++)x.fillRect(i*G-1,j*G-1,2,2);
  x.lineWidth=2;x.lineCap='round';const dg={};const inc=(a,b)=>{const k=K(a,b);dg[k]=(dg[k]||0)+1};
- wires.forEach((q,idx)=>{
-  x.strokeStyle=multiWires.has(idx)?'#10b981':'#38bdf8';
-  x.beginPath();x.moveTo(q[0]*G,q[1]*G);x.lineTo(q[2]*G,q[3]*G);x.stroke();
-  inc(q[0],q[1]);inc(q[2],q[3]);
- });
+ wires.forEach(q=>{inc(q[0],q[1]);inc(q[2],q[3])});
+ if(window.FS_drawWires)FS_drawWires();
  comps.forEach(c=>c.p&&pins(c).forEach(p=>inc(p[0],p[1])));x.fillStyle='#38bdf8';
  for(const k in dg)if(dg[k]>=3){const px=(k%10000)-5000,py=Math.floor(k/10000)-5000;x.beginPath();x.arc(px*G,py*G,4,0,6.3);x.fill()}
  comps.forEach(c=>{
@@ -737,7 +781,8 @@ function draw(){const w=cv.width=cv.clientWidth,h=cv.height=cv.clientHeight;x.fi
  });
  probes.forEach((p,i)=>{x.fillStyle=COL[i];x.beginPath();x.arc(p.x*G,p.y*G,6,0,6.3);x.fill();x.fillStyle='#030508';x.font='bold 10px system-ui';x.textAlign='center';x.fillText(i+1,p.x*G,p.y*G+3.5)});
  const gx=Math.round(m[0]),gy=Math.round(m[1]);
- if(wp){x.strokeStyle='#f59e0b';x.setLineDash([4,4]);x.beginPath();x.moveTo(wp[0]*G,wp[1]*G);hv?x.lineTo(wp[0]*G,gy*G):x.lineTo(gx*G,wp[1]*G);x.lineTo(gx*G,gy*G);x.stroke();x.setLineDash([])}
+ if(tool=='wire'&&!isPanning){x.strokeStyle='#f59e0b';x.lineWidth=1.5;x.beginPath();x.arc(gx*G,gy*G,5,0,6.3);x.stroke()}
+ if(wp&&window.FS_routePts){const rpp=FS_routePts(wp,[gx,gy]);x.strokeStyle='#f59e0b';x.lineWidth=2;x.lineJoin='round';x.setLineDash([5,4]);x.beginPath();rpp.forEach((q,i)=>i?x.lineTo(q[0]*G,q[1]*G):x.moveTo(q[0]*G,q[1]*G));x.stroke();x.setLineDash([]);x.fillStyle='#f59e0b';x.beginPath();x.arc(wp[0]*G,wp[1]*G,4,0,6.3);x.fill()}
  if(selBox){
   const x0=Math.min(selBox[0],selBox[2])*G,y0=Math.min(selBox[1],selBox[3])*G;
   const bw=Math.abs(selBox[2]-selBox[0])*G,bh=Math.abs(selBox[3]-selBox[1])*G;
@@ -814,7 +859,7 @@ function inlineWirePlacement(g){
  wires=next;
  return h?{x:center,y:fixed,r:0}:{x:fixed,y:center,r:1};
 }
-const hit=(g,c)=>c.t=='G'?Math.abs(g[0]-c.x)<1.2&&g[1]>c.y-.4&&g[1]<c.y+1.4:(c.t=='Q'||c.t=='U'?Math.abs(g[0]-c.x)<2.3&&Math.abs(g[1]-c.y)<2.3:Math.abs(g[0]-c.x)<(c.r%2?1.2:2.2)&&Math.abs(g[1]-c.y)<(c.r%2?2.2:1.2));
+const hit=(g,c)=>c.t=='G'?Math.abs(g[0]-c.x)<1.2&&g[1]>c.y-.4&&g[1]<c.y+1.4:(['Q','U','P','O'].includes(c.t)?Math.abs(g[0]-c.x)<2.3&&Math.abs(g[1]-c.y)<2.3:Math.abs(g[0]-c.x)<(c.r%2?1.2:2.2)&&Math.abs(g[1]-c.y)<(c.r%2?2.2:1.2));
 
 function applyBoxSelect(box){
  const x0=Math.min(box[0],box[2]),x1=Math.max(box[0],box[2]);
@@ -865,7 +910,7 @@ cv.onpointerdown=e=>{
   const g=gp(e),p=[Math.round(g[0]),Math.round(g[1])];
   m=g;
   if(NAME[tool]){
-    let place=null;const inlineable=!['G','Q','U'].includes(tool);
+    let place=null;const inlineable=!['G','Q','U','P','O'].includes(tool);
     if(inlineable)place=inlineWirePlacement(g);
     const c=mk(tool,place?place.x:p[0],place?place.y:p[1],place?place.r:0);
     sel=c;multiComps.clear();multiWires.clear();
@@ -875,8 +920,10 @@ cv.onpointerdown=e=>{
   else if(tool=='wire'){
     const now=Date.now();
     if(wp){
-      addW(wp,p);build();rp();save();pushHistory();
-      if(now-lastTap<320){wp=null;lastTap=0;return;}
+      const term=window.FS_isTerm?FS_isTerm(p):false;
+      if(window.FS_route)FS_route(wp,p);else addW(wp,p);
+      build();rp();save();pushHistory();
+      if(term||now-lastTap<320){wp=null;lastTap=0;return;}
     }
     wp=p;lastTap=now;
   }
@@ -1082,7 +1129,7 @@ $('rotBtn').onclick=rotateSelection;
 $('delBtn').onclick=deleteSelection;
 $('clr').onclick=()=>{comps=[];wires=[];probes=[];sel=null;multiComps.clear();multiWires.clear();build();save();pushHistory()};
 
-function save(){try{localStorage.fs=JSON.stringify({c:comps.map(({t,x,y,r,v,f,w,on,o,blown})=>({t,x,y,r,v,f,w,on,o,blown})),w:wires,p:probes.map(p=>[p.x,p.y]),win:$('win').value})}catch(e){}}
+function save(){try{localStorage.fs=JSON.stringify({c:comps.map(({t,x,y,r,v,f,w,on,o,blown,pos})=>({t,x,y,r,v,f,w,on,o,blown,pos})),w:wires,p:probes.map(p=>[p.x,p.y]),win:$('win').value})}catch(e){}}
 function frame(){if(run)for(let i=0;i<Math.min(SPF,35);i++){step();probes.forEach(p=>{if(p.n>=0){p.h.push(X[p.n]);if(p.h.length>W)p.h.shift()}})}
  draw();scope();const g=comps.some(c=>c.t=='G');$('st').textContent=g?'t = '+(T*1000).toFixed(1)+' ms':'⚠ Add Ground';requestAnimationFrame(frame)}
 try{const s=JSON.parse(localStorage.fs);if(!s||!Array.isArray(s.c)||!Array.isArray(s.w))throw Error('bad save');comps=s.c;wires=s.w;probes=(Array.isArray(s.p)?s.p:[]).map(p=>({x:p[0],y:p[1],h:[]}));$('win').value=['5','20','50','200','1000'].includes(String(s.win))?String(s.win):'20';build();rp();setWin();pushHistory()}catch(e){loadEx('RC low-pass (square wave)')}
@@ -1106,43 +1153,25 @@ frame();
 
  const AI_SYSTEM_PROMPT = `You are Circuit AI inside FreeSim Studio, an electrical and electronics engineering lab.
 - Reply in the user's language (Arabic or English) clearly, concisely, and accurately.
-- Solve standalone math, circuit analysis, or semiconductor questions directly without inventing fake circuit values.
-- Use $...$ for inline math and $$...$$ for display equations.
-- ONLY include <CIRCUIT_JSON>...</CIRCUIT_JSON> when the user asks to draw, build, design, wire, sketch, plot, or simulate a circuit (e.g., "draw", "build", "design", "wire", "plot", "ارسم", "صمم", "ابني", "وصل", "دائرة").
+- Solve standalone math, circuit analysis, or semiconductor questions directly. Use $...$ for inline math and $$...$$ for display equations.
+- ONLY include <CIRCUIT_JSON>...</CIRCUIT_JSON> when the user asks to draw, build, design, wire, sketch or simulate a circuit.
 
-Rules for rock-solid <CIRCUIT_JSON> schematics:
-1. Always include a Ground component {"t":"G","x":14,"y":14,"r":0,"v":0} and connect all return paths to Ground.
-2. Never create floating pins, short-circuited ideal voltage sources, or a current source in an open ungrounded branch.
-3. Keep components cleanly spaced on even grid coordinates (x, y multiples of 2, such as 6, 10, 14, 18, 22) with no overlapping components, and prefer a single supply rail unless two supplies are explicitly requested.
-4. Component types (t):
-   - "R": resistor, v in Ohms (> 0)
-   - "C": capacitor, v in Farads (> 0)
-   - "L": inductor, v in Henries (> 0)
-   - "V": DC voltage source, v in Volts
-   - "A": AC function generator, v amplitude in V, f in Hz (> 0), w (0=sine, 1=square, 2=triangle, 3=sawtooth)
-   - "I": DC current source, v in Amps (paired with a load resistor to ground)
-   - "D": diode, "E": LED, "S": switch (on: true/false), "G": ground
-   - "Q": NPN transistor (r=0: collector [x, y-2], base [x-2, y], emitter [x+2, y])
-5. Exact pin coordinates:
-   - r=0 (horizontal): pins at [x-2, y] and [x+2, y]
-   - r=1 (vertical): pins at [x, y-2] and [x, y+2]
-   - "G": pin at [x, y]
-6. Every wire [x1, y1, x2, y2] must be horizontal or vertical and land directly on exact pins or connected wire endpoints.
+The app lays the circuit out automatically, so NEVER give coordinates or wires. Describe a NETLIST instead:
+- Every part has "t", its value "v", and "n":[nodeA,nodeB] (node names are short strings; ground is exactly "0").
+- For polarized parts the first node is + / anode (V, I, D, E, Z, K).
+- Parts: R (ohms), C (farads), L (henries), V (DC volts), A (AC source: v amplitude, f Hz, w 0 sine/1 square/2 triangle/3 sawtooth), I (amps), D diode, E LED, Z Zener (v = Vz), K Schottky, S switch (on true/false), F fuse, B lamp (ohms), T thermistor, H photoresistor.
+- Supported topology is a LADDER: the source goes from the input node to "0"; parts between two non-ground nodes are series parts forming one chain; parts between a node and "0" are shunt parts. Parallel branches are several shunt parts on the same node. Do not ground both pins of a part.
+- Never short a voltage source; do not put a current source in an open branch.
+- If the circuit needs transistors, op-amps, bridges or loops that are not a ladder, explain it in text and do NOT output JSON.
 
 <CIRCUIT_JSON>
 {
   "winMs": 20,
   "comps": [
-    {"t":"V","x":6,"y":10,"r":1,"v":12},
-    {"t":"R","x":10,"y":6,"r":0,"v":2000},
-    {"t":"R","x":14,"y":10,"r":1,"v":4000},
-    {"t":"G","x":14,"y":14,"r":0,"v":0}
-  ],
-  "wires": [
-    [6,8,6,6],[6,6,8,6],[12,6,14,6],[14,6,14,8],
-    [6,12,6,14],[6,14,14,14],[14,12,14,14]
-  ],
-  "probes": [{"x":6,"y":7},{"x":14,"y":7}]
+    {"t":"V","v":12,"n":["in","0"]},
+    {"t":"R","v":2000,"n":["in","out"]},
+    {"t":"R","v":4000,"n":["out","0"]}
+  ]
 }
 </CIRCUIT_JSON>`;
 
@@ -1174,46 +1203,15 @@ Rules for rock-solid <CIRCUIT_JSON> schematics:
   return inv>0?1/inv:0;
  }
 
- function buildLadderSpec(srcSpec,branches,groundX=10,winMs=20){
-  const cList=[];
-  const wList=[];
-  const pushW=(a,b)=>{
-   let[px,py]=a;
-   const stepAdd=(qx,qy)=>{
-    if(!wList.some(w=>(w[0]==px&&w[1]==py&&w[2]==qx&&w[3]==qy)||(w[2]==px&&w[3]==py&&w[0]==qx&&w[1]==qy)))wList.push([px,py,qx,qy]);
-    px=qx;py=qy;
-   };
-   while(px!=b[0])stepAdd(px+Math.sign(b[0]-px),py);
-   while(py!=b[1])stepAdd(px,py+Math.sign(b[1]-py));
-  };
-  const sComp={t:srcSpec.t,x:6,y:10,r:1,v:srcSpec.v??DEF[srcSpec.t],f:srcSpec.f??60,w:srcSpec.w??0,on:true};
-  if(srcSpec.o)sComp.o=srcSpec.o;
-  cList.push(sComp);
-  cList.push({t:'G',x:groundX,y:14,r:0,v:0,f:60,w:0,on:true});
-  pushW([6,8],[6,6]);
-  pushW([6,12],[6,14]);
-
-  const xs=branches.map((_,idx)=>10+idx*4);
-  const lastX=xs.length?xs[xs.length-1]:10;
-  const rightRailX=Math.max(14,lastX);
-  pushW([6,6],[rightRailX,6]);
-  pushW([6,14],[rightRailX,14]);
-
-  const pList=[{x:6,y:7}];
-  branches.forEach((br,idx)=>{
-   const bx=xs[idx];
-   if(br.mode==='shunt'){
-    cList.push({t:br.item.t,x:bx,y:10,r:1,v:br.item.v??DEF[br.item.t],f:br.item.f??60,w:br.item.w??0,on:true});
-    pushW([bx,6],[bx,8]);
-    pushW([bx,12],[bx,14]);
-    pList.push({x:bx,y:7});
-   }else if(br.mode==='seriesTop'){
-    cList.push({t:br.item.t,x:bx,y:6,r:0,v:br.item.v??DEF[br.item.t],f:br.item.f??60,w:br.item.w??0,on:true});
-    pList.push({x:bx+2,y:6});
-   }
-  });
-  return{winMs,comps:cList,wires:wList,probes:pList.slice(0,4)};
+ function buildLadderSpec(srcSpec,branches,groundX,winMs){
+  const cl=[{t:srcSpec.t,v:srcSpec.v??DEF[srcSpec.t],f:srcSpec.f??60,w:srcSpec.w??0,n:['n0','0']}];
+  let cur='n0',k=0;
+  branches.forEach(br=>{const it=br.item,o={t:it.t,v:it.v??DEF[it.t],f:it.f??60,w:it.w??0,on:true};
+   if(br.mode==='shunt')o.n=[cur,'0'];else{k++;o.n=[cur,'n'+k];cur='n'+k}
+   cl.push(o)});
+  return window.FS_layout({winMs:winMs||20,comps:cl})||{winMs:winMs||20,comps:[],wires:[],probes:[]};
  }
+
 
  function sanitizeAndWireSpec(rawSpec){
   const allowed=new Set(Object.keys(NAME));
@@ -1553,7 +1551,7 @@ Rules for rock-solid <CIRCUIT_JSON> schematics:
   const cleanText=text.replace(m[0],'').trim();
   try{
    const parsed=JSON.parse(m[1]);
-   return{cleanText,spec:parsed};
+   return{cleanText,spec:(window.FS_toSpec?window.FS_toSpec(parsed):parsed)};
   }catch(e){
    return{cleanText,spec:null};
   }
@@ -1561,9 +1559,7 @@ Rules for rock-solid <CIRCUIT_JSON> schematics:
 
  function escapeHtml(str){
   return (str||'')
-   .replace(/&/g,'&')
-   .replace(/</g,'<')
-   .replace(/>/g,'>');
+   .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
  }
 
  function formatMessageHtml(rawText){
@@ -1754,7 +1750,7 @@ Rules for rock-solid <CIRCUIT_JSON> schematics:
  appendChatMessage('ai','Bench ready. Ask a question or tell me what circuit to draw on the canvas (use ⚙ API to connect your AI key).');
 
  // --- Export / Import ---
- $('savefile').onclick=()=>{try{const data={format:'freesim-studio',version:2,components:comps.map(({t,x,y,r,v,f,w,on,o,blown})=>({t,x,y,r,v,f,w,on,blown,o})),wires,probes:probes.map(p=>({x:p.x,y:p.y})),window:$('win').value};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='freesim-circuit.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Circuit exported');}catch(e){toast('Export failed');}};
+ $('savefile').onclick=()=>{try{const data={format:'freesim-studio',version:2,components:comps.map(({t,x,y,r,v,f,w,on,o,blown,pos})=>({t,x,y,r,v,f,w,on,blown,o,pos})),wires,probes:probes.map(p=>({x:p.x,y:p.y})),window:$('win').value};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='freesim-circuit.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Circuit exported');}catch(e){toast('Export failed');}};
  $('loadfile').onclick=()=>$('filepick').click();
  $('filepick').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.components)||!Array.isArray(d.wires))throw Error('Invalid project');const allowed=new Set(Object.keys(NAME));const next=d.components.filter(c=>allowed.has(c.t)&&Number.isFinite(c.x)&&Number.isFinite(c.y)).map(c=>({...c,r:((c.r||0)%4+4)%4}));const nw=d.wires.filter(w=>Array.isArray(w)&&w.length===4&&w.every(Number.isFinite));comps=next;wires=nw;probes=(Array.isArray(d.probes)?d.probes:[]).slice(0,4).filter(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)).map(p=>({x:p.x,y:p.y,h:[]}));$('win').value=['5','20','50','200','1000'].includes(String(d.window))?String(d.window):'20';build();rp();sel=null;multiComps.clear();multiWires.clear();setWin();save();pushHistory();toast('Circuit imported');}catch(err){toast('Could not read this circuit file');}e.target.value='';};
 
@@ -1766,6 +1762,258 @@ Rules for rock-solid <CIRCUIT_JSON> schematics:
  cv.addEventListener('pointerleave',()=>{m=[-100,-100]});
  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&dmmMode){dmmMode=false;dmmPoints=[];$('dmm').classList.remove('on');setTool('sel')}});
  toast('FreeSim Studio ready');
+})();
+</script>
+<script>
+// ===== FreeSim Studio v0.0.1 add-on =====
+(()=>{
+const $=id=>document.getElementById(id),toast=m=>window.fsToast&&window.fsToast(m);
+const FS_VERSION='0.0.3';
+
+// ---------- Netlist -> clean ladder layout (used by AI + offline helper) ----------
+window.FS_layout=function(spec){
+ const all=(spec.comps||[]).filter(c=>c&&c.t!=='G');
+ const cs=all.filter(c=>c&&Array.isArray(c.n)&&c.n.length===2&&NAME[c.t]&&!['Q','U','P','O'].includes(c.t));
+ if(!cs.length||cs.length!==all.length)return null;
+ const norm=n=>(String(n)==='0'||/^(gnd|ground)$/i.test(String(n)))?'0':String(n);
+ const items=cs.map(c=>({c,a:norm(c.n[0]),b:norm(c.n[1])}));
+ const shunt=items.filter(i=>(i.a==='0')!==(i.b==='0'));
+ const ser=items.filter(i=>i.a!=='0'&&i.b!=='0'&&i.a!==i.b);
+ if(shunt.length+ser.length!==items.length)return null;
+ const adj={};ser.forEach(i=>{(adj[i.a]=adj[i.a]||[]).push(i);(adj[i.b]=adj[i.b]||[]).push(i)});
+ const nodes=[...new Set(items.flatMap(i=>[i.a,i.b]).filter(n=>n!=='0'))];
+ if(nodes.some(n=>(adj[n]||[]).length>2))return null;
+ const src=shunt.find(i=>'VAI'.includes(i.c.t));const pn=src?(src.a==='0'?src.b:src.a):null;
+ const starts=nodes.filter(n=>(adj[n]||[]).length<=1).sort((p,q)=>(q===pn)-(p===pn));
+ const order=[],seen=new Set(),link={};
+ for(const s of starts){if(seen.has(s))continue;let cur=s;
+  for(;;){seen.add(cur);order.push(cur);const e=(adj[cur]||[]).find(i=>!i.used);if(!e)break;e.used=true;e.flip=e.a!==cur;link[cur]=e;
+   const nx=e.a===cur?e.b:e.a;if(seen.has(nx))return null;cur=nx}}
+ if(order.length!==nodes.length)return null;
+ const comps=[],wires=[],probes=[];let x=6,gx=6,anySh=false;
+ const mk=(i,X,Y,r)=>({t:i.c.t,x:X,y:Y,r,v:i.c.v,f:i.c.f,w:i.c.w,o:i.c.o,on:i.c.on!==false});
+ order.forEach((n,k)=>{const start=x;let end=start;
+  const sh=shunt.filter(i=>i.a===n||i.b===n);
+  sh.forEach((i,j)=>{const cx=start+4*j;comps.push(mk(i,cx,10,i.a==='0'?3:1));wires.push([cx,6,cx,8],[cx,12,cx,14]);end=cx;gx=Math.max(gx,cx);anySh=true});
+  const ne=Math.max(end,start+2);wires.push([start,6,ne,6]);
+  if(k<4)probes.push({x:start,y:6});
+  const e=link[n];if(e)comps.push(mk(e,ne+2,6,e.flip?2:0));
+  x=ne+4});
+ if(anySh){wires.push([6,14,gx,14]);comps.push({t:'G',x:gx,y:14,r:0,v:0,f:60,w:0,on:true})}
+ else comps.push({t:'G',x:6,y:14,r:0,v:0,f:60,w:0,on:true});
+ return{winMs:spec.winMs||20,comps,wires,probes};
+};
+window.FS_toSpec=function(p){return(p&&Array.isArray(p.comps)&&p.comps.some(c=>c&&Array.isArray(c.n)))?(window.FS_layout(p)||p):p};
+
+// ---------- No overlapping parts ----------
+const cells=c=>{const X0=c.x,Y0=c.y;if(c.t==='G')return[[X0,Y0]];const s=[];
+ if(['Q','U','P','O'].includes(c.t)){for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)s.push([X0+i,Y0+j]);return s}
+ for(let i=-1;i<=1;i++)s.push(c.r%2?[X0,Y0+i]:[X0+i,Y0]);return s};
+const clash=c=>{const mine=new Set(cells(c).map(p=>p+''));return comps.some(o=>o!==c&&cells(o).some(p=>mine.has(p+'')))};
+const od=cv.onpointerdown;
+cv.onpointerdown=function(e){
+ if(NAME[tool]&&!(e.pointerType==='mouse'&&e.button>0)&&!(e.pointerType==='touch'&&activeTouches.size>=1)){
+  const w0=wires.map(s=>s.slice()),n0=comps.length,u0=undoStack.length;
+  od.call(this,e);
+  if(comps.length>n0&&clash(comps[comps.length-1])){comps.pop();wires=w0;undoStack.length=u0;sel=null;build();rp();save();updateUndoUI();toast('Space already occupied')}
+  return}
+ od.call(this,e)};
+const om=cv.onpointermove;
+cv.onpointermove=function(e){const d=drag,ox=d&&d.x,oy=d&&d.y;om.call(this,e);if(d&&drag===d&&(d.x!==ox||d.y!==oy)&&clash(d)){d.x=ox;d.y=oy;build();rp()}};
+
+// ---------- Smart click-to-click wire routing ----------
+const KP=(a,b)=>a+','+b;
+function routeCtx(){const body=new Set(),pinsS=new Set(),wireS=new Set(),dir={};
+ comps.forEach(c=>{cells(c).forEach(p=>body.add(KP(p[0],p[1])));if(c.t==='G')body.add(KP(c.x,c.y+1));
+  pins(c).forEach(p=>{pinsS.add(KP(p[0],p[1]));dir[KP(p[0],p[1])]=(c.t!=='G'&&Math.abs(p[0]-c.x)>=Math.abs(p[1]-c.y))?'h':'v'})});
+ wires.forEach(w=>{wireS.add(KP(w[0],w[1]));wireS.add(KP(w[2],w[3]))});
+ return{body,pinsS,wireS,dir}}
+function expandPts(cs){const pts=[];for(let i=0;i<cs.length-1;i++){let px=cs[i][0],py=cs[i][1];const qx=cs[i+1][0],qy=cs[i+1][1],sx=Math.sign(qx-px),sy=Math.sign(qy-py);pts.push([px,py]);while(px!==qx||py!==qy){px+=sx;py+=sy;pts.push([px,py])}}return pts}
+const legDir=(p,q)=>p[1]===q[1]?'h':'v';
+function scoreRoute(cs,ctx,a,b){const pts=expandPts(cs),last=pts.length-1;let s=0;
+ pts.forEach((p,i)=>{s+=1;if(i===0||i===last)return;const k=KP(p[0],p[1]);
+  if(ctx.body.has(k))s+=300;else if(ctx.pinsS.has(k))s+=150;else if(ctx.wireS.has(k))s+=14});
+ let bends=0;for(let i=1;i<cs.length-1;i++)if(legDir(cs[i-1],cs[i])!==legDir(cs[i],cs[i+1]))bends++;
+ s+=bends*4;
+ const d0=legDir(cs[0],cs[1]),d1=legDir(cs[cs.length-2],cs[cs.length-1]),dA=ctx.dir[KP(a[0],a[1])],dB=ctx.dir[KP(b[0],b[1])];
+ if(dA&&dA!==d0)s+=3;if(dB&&dB!==d1)s+=3;
+ if(d0!==(hv?'v':'h'))s+=.2;
+ return s}
+function routeCands(a,b){const ax=a[0],ay=a[1],bx=b[0],by=b[1],L=[[a,[bx,ay],b],[a,[ax,by],b]];
+ const mid=(u,v)=>new Set([Math.round((u+v)/2),Math.round((u+v)/2)-1,Math.round((u+v)/2)+1,Math.min(u,v)-2,Math.max(u,v)+2,u-2,u+2,v-2,v+2]);
+ mid(ax,bx).forEach(m=>L.push([a,[m,ay],[m,by],b]));mid(ay,by).forEach(m=>L.push([a,[ax,m],[bx,m],b]));
+ return L.map(cs=>cs.filter((p,i)=>i===0||p[0]!==cs[i-1][0]||p[1]!==cs[i-1][1])).filter(cs=>cs.length>1)}
+window.FS_routePts=function(a,b){if(a[0]===b[0]&&a[1]===b[1])return[a];const ctx=routeCtx();let best=null,bs=1e9;
+ routeCands(a,b).forEach(cs=>{const s=scoreRoute(cs,ctx,a,b);if(s<bs){bs=s;best=cs}});return best||[a,b]};
+window.FS_route=function(a,b){const cs=window.FS_routePts(a,b);for(let i=0;i<cs.length-1;i++)addW(cs[i],cs[i+1])};
+window.FS_isTerm=p=>comps.some(c=>pins(c).some(q=>q[0]===p[0]&&q[1]===p[1]))||wires.some(w=>(w[0]===p[0]&&w[1]===p[1])||(w[2]===p[0]&&w[3]===p[1]));
+
+// ---------- Smooth wires with real-current flow animation ----------
+const wst=new Map();let lastN=performance.now();
+function wireFlows(){
+ const n=wires.length,f=new Float64Array(n),inj=new Map();
+ const add=(p,v)=>{if(!v||!isFinite(v))return;const k=K(p[0],p[1]);inj.set(k,(inj.get(k)||0)+v)};
+ comps.forEach(c=>{if(c.t==='G'||!c.n)return;const ps=pins(c),i=c.i||0;
+  if(c.t==='P'){const w0=c.n[0],p1=c.n[1],p2=c.n[2],R=(c.v>0?c.v:1000),pp=Math.min(.999,Math.max(.001,c.pos??.5));
+   const i1=(X[p1]-X[w0])/(R*pp),i2=(X[w0]-X[p2])/(R*(1-pp));add(ps[1],-i1);add(ps[2],i2);add(ps[0],i1-i2)}
+  else if(c.t==='O')add(ps[0],i);
+  else if(c.t==='Q'||c.t==='U'){add(ps[0],-i);add(ps[2],i)}
+  else{add(ps[0],-i);add(ps[1],i)}});
+ const adj=new Map(),link=(a,b,i,d)=>{let l=adj.get(a);if(!l){l=[];adj.set(a,l)}l.push([b,i,d])};
+ wires.forEach((q,i)=>{const a=K(q[0],q[1]),b=K(q[2],q[3]);if(a===b)return;link(a,b,i,1);link(b,a,i,-1)});
+ const vis=new Set(),par=new Map(),sub=new Map(inj);
+ for(const root of adj.keys()){if(vis.has(root))continue;vis.add(root);const st=[root],comp=[];
+  while(st.length){const u=st.pop();comp.push(u);for(const e of adj.get(u)){if(vis.has(e[0]))continue;vis.add(e[0]);par.set(e[0],[u,e[1],e[2]]);st.push(e[0])}}
+  for(let j=comp.length-1;j>0;j--){const v=comp[j],pr=par.get(v),s=sub.get(v)||0;f[pr[1]]=pr[2]===1?-s:s;sub.set(pr[0],(sub.get(pr[0])||0)+s)}}
+ return f}
+window.FS_drawWires=function(){
+ const now=performance.now(),dtf=Math.min(.05,(now-lastN)/1000);lastN=now;
+ const f=run?wireFlows():new Float64Array(wires.length);
+ const runs=[];let cur=null;
+ for(let i=0;i<wires.length;i++){const q=wires[i],dx=Math.sign(q[2]-q[0]),dy=Math.sign(q[3]-q[1]),fi=f[i];
+  if(cur&&cur.ex===q[0]&&cur.ey===q[1]&&cur.dx===dx&&cur.dy===dy&&Math.abs(fi-cur.f)<=1e-12+1e-3*Math.max(Math.abs(fi),Math.abs(cur.f))){cur.ex=q[2];cur.ey=q[3]}
+  else{cur={sx:q[0],sy:q[1],ex:q[2],ey:q[3],dx,dy,f:fi};runs.push(cur)}}
+ const path=()=>{x.beginPath();runs.forEach(r=>{x.moveTo(r.sx*G,r.sy*G);x.lineTo(r.ex*G,r.ey*G)})};
+ x.lineCap='round';x.lineJoin='round';
+ x.strokeStyle='rgba(56,189,248,.14)';x.lineWidth=6;path();x.stroke();
+ x.strokeStyle='#38bdf8';x.lineWidth=2;path();x.stroke();
+ if(multiWires.size){x.strokeStyle='#10b981';x.lineWidth=3;x.beginPath();multiWires.forEach(i=>{const q=wires[i];if(q){x.moveTo(q[0]*G,q[1]*G);x.lineTo(q[2]*G,q[3]*G)}});x.stroke()}
+ if(!run)return;
+ x.save();x.setLineDash([12,36]);x.lineWidth=3;x.shadowBlur=10;x.shadowColor='#34d399';
+ const seen=new Set();
+ runs.forEach(r=>{const key=r.sx+','+r.sy+','+r.ex+','+r.ey;seen.add(key);let st=wst.get(key);if(!st){st={a:0,s:0,ph:0};wst.set(key,st)}
+  st.a+=(Math.abs(r.f)-st.a)*.25;st.s+=(r.f-st.s)*.25;
+  if(st.a<1e-7)return;                       // no current -> no animation
+  const dirv=Math.max(-1,Math.min(1,st.s/st.a));st.ph+=dtf*70*dirv;
+  const lvl=Math.min(1,Math.max(0,Math.log10(st.a/1e-6)/4));
+  x.strokeStyle='rgba(167,243,208,'+(.35+.65*lvl)+')';x.lineDashOffset=-st.ph;
+  x.beginPath();x.moveTo(r.sx*G,r.sy*G);x.lineTo(r.ex*G,r.ey*G);x.stroke()});
+ x.restore();
+ if(wst.size>runs.length*3+20)for(const k of wst.keys())if(!seen.has(k))wst.delete(k)};
+
+
+// ---------- Pan mode + zoom buttons (touch friendly) ----------
+let panMode=false;const od2=cv.onpointerdown;
+cv.onpointerdown=function(e){if(panMode){cv.setPointerCapture(e.pointerId);isPanning=true;rightMoved=true;panStart={x:e.clientX,y:e.clientY,px:panX,py:panY};cv.style.cursor='grabbing';return}od2.call(this,e)};
+$('panBtn').onclick=()=>{panMode=!panMode;$('panBtn').classList.toggle('on',panMode);toast(panMode?'Pan mode: drag to move the view':'Pan mode off')};
+const zoomBy=f=>{const cx=cv.clientWidth/2,cy=cv.clientHeight/2,wx=(cx-panX)/zoom,wy=(cy-panY)/zoom;zoom=clampZoom(zoom*f);panX=cx-wx*zoom;panY=cy-wy*zoom};
+$('zinBtn').onclick=()=>zoomBy(1.25);$('zoutBtn').onclick=()=>zoomBy(1/1.25);
+$('fitBtn').onclick=()=>{panX=0;panY=0;zoom=1};
+$('rotBtn').onclick=()=>rotateSelection();$('delBtn').onclick=()=>deleteSelection();
+
+// ---------- Inspector (configure everything) ----------
+const insp=document.createElement('div');insp.id='insp';document.querySelector('main > section').appendChild(insp);
+const VALT={R:'Resistance',C:'Capacitance',L:'Inductance',V:'Voltage',A:'Amplitude',I:'Current',F:'Resistance',B:'Resistance',T:'Resistance',H:'Resistance',P:'Total R',Z:'Zener Vz'};
+const UNIT={R:'Ω',C:'F',L:'H',V:'V',A:'V',I:'A',F:'Ω',B:'Ω',T:'Ω',H:'Ω',P:'Ω',Z:'V'};
+const POS={R:1,C:1,L:1,F:1,B:1,T:1,H:1,P:1,Z:1};
+let shown=null,ro=null;
+const E12=[1,1.2,1.5,1.8,2.2,2.7,3.3,3.9,4.7,5.6,6.8,8.2];
+function dlist(t){const id='dl-'+t;if($(id))return id;const d=document.createElement('datalist');d.id=id;
+ const rng={C:[-12,-3],L:[-6,0]}[t]||[0,6],vals=[];
+ for(let k=rng[0];k<=rng[1];k++)E12.forEach(m=>vals.push(+(m*10**k).toPrecision(3)));
+ vals.slice(0,150).forEach(v=>{const o=document.createElement('option');o.value=eng(v);d.appendChild(o)});document.body.appendChild(d);return id}
+const commit=()=>{save();pushHistory()};
+function field(lbl,val,unit,set,list){const d=document.createElement('label');d.className='if';
+ const s=document.createElement('span');s.textContent=lbl;const i=document.createElement('input');i.type='text';i.value=val;i.autocomplete='off';i.setAttribute('inputmode','text');
+ if(list)i.setAttribute('list',list);const u=document.createElement('em');u.textContent=unit;
+ i.onchange=()=>{const n=num(i.value);if(!Number.isFinite(n)||!set(n))toast('Invalid value (try 4.7k, 100n, 2meg)');else commit();render(shown)};
+ i.onfocus=()=>i.select&&i.select();d.append(s,i,u);return d}
+function render(c){shown=c;ro=null;insp.innerHTML='';if(!c){insp.style.display='none';return}
+ insp.style.display='block';const t=c.t;
+ const h=document.createElement('div');h.className='ih';h.innerHTML='<b></b><span></span>';h.firstChild.textContent=NAME[t];
+ const mkb=(txt,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=txt;b.onclick=fn;h.lastChild.appendChild(b)};
+ mkb('⟳',()=>{rotateSelection();render(shown)});mkb('✕',()=>deleteSelection());mkb('Done',()=>{sel=null;render(null)});insp.appendChild(h);
+ if(VALT[t]){const ok=POS[t]?n=>n>0:n=>true;insp.appendChild(field(VALT[t],eng(c.v),UNIT[t],n=>{if(!ok(n))return false;c.v=n;if(t==='V'||t==='I'||t==='A')resetSim();return true},POS[t]&&'RCL'.includes(t)?dlist(t):(t==='R'?dlist('R'):null)))}
+ if(t==='A'){insp.appendChild(field('Frequency',eng(c.f),'Hz',n=>{if(!(n>0))return false;c.f=n;return true}));
+  insp.appendChild(field('DC offset',eng(c.o||0),'V',n=>{c.o=n;return true}));
+  const d=document.createElement('label');d.className='if';d.innerHTML='<span>Waveform</span>';const s=document.createElement('select');
+  ['Sine','Square','Triangle','Sawtooth'].forEach((n,i)=>{const o=new Option(n,i);s.add(o)});s.value=[0,1,2,3].includes(c.w)?c.w:0;s.onchange=()=>{c.w=+s.value;commit()};d.appendChild(s);insp.appendChild(d)}
+ if(t==='P'){const d=document.createElement('label');d.className='if';d.innerHTML='<span>Wiper</span>';const r=document.createElement('input');r.type='range';r.min=0;r.max=100;r.value=Math.round((c.pos??.5)*100);const e=document.createElement('em');e.style.width='38px';e.textContent=r.value+'%';
+  r.oninput=()=>{c.pos=r.value/100;e.textContent=r.value+'%'};r.onchange=commit;d.append(r,e);insp.appendChild(d)}
+ if(t==='S'){const d=document.createElement('label');d.className='if';d.innerHTML='<span>State</span>';const b=document.createElement('button');b.type='button';b.textContent=c.on?'ON (closed)':'OFF (open)';b.onclick=()=>{c.on=!c.on;commit();render(shown)};d.appendChild(b);insp.appendChild(d)}
+ if(t==='F'){const d=document.createElement('label');d.className='if';d.innerHTML='<span>Fuse</span>';const b=document.createElement('button');b.type='button';b.textContent=c.blown?'Replace fuse':'Intact';b.onclick=()=>{c.blown=false;commit();render(shown)};d.appendChild(b);insp.appendChild(d)}
+ if(!VALT[t]&&!['S','F'].includes(t)){const p=document.createElement('div');p.className='muted';p.textContent='No adjustable value for this part.';insp.appendChild(p)}
+ ro=document.createElement('div');ro.className='ro';insp.appendChild(ro)}
+function readout(){if(!shown||!ro||!shown.n)return;const c=shown,v=(c.n.length>1&&X.length>c.n[1])?X[c.n[0]]-X[c.n[1]]:0;
+ ro.textContent=c.t==='G'?'':`V = ${v.toFixed(3)} V   I = ${eng(c.i||0)}A   P = ${eng(Math.abs(v*(c.i||0)))}W`}
+setInterval(()=>{if(sel!==shown)render(sel);else readout()},150);
+cv.addEventListener('dblclick',()=>{if(sel)render(sel)});
+
+// ---------- Modals ----------
+function modal(id,title,html){const m=document.createElement('div');m.className='fsmodal';m.id=id;
+ m.innerHTML=`<div class="fsbox"><h3><span>${title}</span><button type="button" class="x">✕</button></h3>${html}</div>`;document.body.appendChild(m);
+ m.onclick=e=>{if(e.target===m)m.classList.remove('open')};m.querySelector('.x').onclick=()=>m.classList.remove('open');return m}
+const wn=modal('wnModal','✨ What\'s new — v'+FS_VERSION,`<h4>v0.0.3</h4><ul>
+<li>Wire glow now follows the real simulated current: it only animates on wires that carry current and flows in the direction of conventional current (+ to −)</li>
+<li>No pulses on idle or open wires, and nothing moves while paused; brighter pulses mean more current</li></ul><h4>v0.0.2</h4><ul>
+<li>Wiring rebuilt: click a start point, click an end point and the wire auto-routes the cleanest path around parts and other wires</li>
+<li>Live route preview while you move; the wire ends by itself when you click a pin or another wire (or double-click / Esc)</li>
+<li>Wires are now smooth and glow with electric pulses flowing from start to end (brighter on higher voltage, frozen when paused)</li>
+<li>"Function Gen" renamed to "AC Source" (a sine / square / triangle / sawtooth voltage source)</li></ul><h4>v0.0.1</h4><ul>
+<li>Properties panel: select any part to change value, frequency, waveform, offset, switch state, wiper</li>
+<li>Parts can no longer be placed or dragged on top of each other</li>
+<li>AI drawing rebuilt: clean auto-layout, correct series/shunt wiring, no overlaps</li>
+<li>New parts: Zener diode, Schottky diode, Potentiometer, Op-Amp, Photoresistor</li>
+<li>Calculator: convert, compare and translate values between R / C / L / frequency, plus Ohm's law</li>
+<li>Full mobile and tablet support: undo, redo, rotate, delete, pan, zoom buttons</li>
+<li>Security fix in chat text rendering</li></ul>`);
+$('wnBtn').onclick=()=>wn.classList.add('open');$('ver').onclick=()=>wn.classList.add('open');
+
+const fmt=(v,u)=>!Number.isFinite(v)?'—':eng(v)+u+'  <small>('+v.toPrecision(4)+')</small>';
+const KINDS=[['R','Resistance (Ω)'],['C','Capacitance (F)'],['L','Inductance (H)'],['G','Conductance (S)'],['f','Frequency (Hz)'],['T','Period (s)'],['w','Angular ω (rad/s)']];
+const kopts=KINDS.map(k=>`<option value="${k[0]}">${k[1]}</option>`).join('');
+const U={R:'Ω',C:'F',L:'H',G:'S',f:'Hz',T:'s',w:'rad/s'};
+const calc=modal('calcModal','🧮 Calculator',`<div class="tabs"><button data-p="cv" class="on">Convert</button><button data-p="cp">Compare</button><button data-p="oh">Ohm / Power</button></div>
+<div id="cv_p"><div class="muted">Translate a value to the equivalent part with the same impedance at a frequency (R ↔ C ↔ L ↔ S), or between f / T / ω.</div>
+<div class="crow"><span>Value</span><input id="cvV" type="text" value="1k"></div>
+<div class="crow"><span>From</span><select id="cvF">${kopts}</select></div>
+<div class="crow"><span>To</span><select id="cvT">${kopts}</select></div>
+<div class="crow"><span>At f (Hz)</span><input id="cvHz" type="text" value="1k"></div>
+<div class="cres" id="cvR"></div><div class="crow"><button id="cvUse" type="button">Apply to selected part</button></div></div>
+<div id="cp_p" style="display:none"><div class="crow"><span>A</span><input id="cpA" type="text" value="1k"><select id="cpAk">${kopts}</select></div>
+<div class="crow"><span>B</span><input id="cpB" type="text" value="2.2k"><select id="cpBk">${kopts}</select></div>
+<div class="crow"><span>At f (Hz)</span><input id="cpHz" type="text" value="1k"></div><div class="cres" id="cpR"></div></div>
+<div id="oh_p" style="display:none"><div class="muted">Fill any two fields, the others are solved.</div>
+<div class="crow"><span>V (volts)</span><input id="ohV" type="text"></div><div class="crow"><span>I (amps)</span><input id="ohI" type="text"></div>
+<div class="crow"><span>R (ohms)</span><input id="ohR" type="text"></div><div class="crow"><span>P (watts)</span><input id="ohP" type="text"></div>
+<div class="crow"><button id="ohGo" type="button" class="on">Solve</button><button id="ohClr" type="button">Clear</button></div><div class="cres" id="ohRes">—</div></div>`);
+$('cvT').value='C';$('cpBk').value='R';
+const Z=(k,v,f)=>k==='R'?v:k==='G'?1/v:k==='C'?1/(2*Math.PI*f*v):2*Math.PI*f*v;
+const fromZ=(k,z,f)=>k==='R'?z:k==='G'?1/z:k==='C'?1/(2*Math.PI*f*z):z/(2*Math.PI*f);
+const FZ=['R','C','L','G'];let cvOut=NaN;
+function doConv(){const v=num($('cvV').value),f=num($('cvHz').value),a=$('cvF').value,b=$('cvT').value,r=$('cvR');
+ if(!Number.isFinite(v)||v<=0){r.textContent='Enter a positive value';cvOut=NaN;return}
+ const za=FZ.includes(a),zb=FZ.includes(b);
+ if(za!==zb){r.textContent='Cannot convert between impedance parts and frequency.';cvOut=NaN;return}
+ let out,extra='';
+ if(za){if(!(f>0)&&(a==='C'||a==='L'||b==='C'||b==='L')){r.textContent='Enter a frequency > 0';cvOut=NaN;return}
+  const z=Z(a,v,f);out=fromZ(b,z,f);extra=`<br>|Z| at ${eng(f)}Hz = <b>${eng(z)}Ω</b>`}
+ else{const hz=a==='f'?v:a==='T'?1/v:v/(2*Math.PI);out=b==='f'?hz:b==='T'?1/hz:2*Math.PI*hz}
+ cvOut=out;const sci=out.toExponential(4);
+ const pre=[['p',1e-12],['n',1e-9],['µ',1e-6],['m',1e-3],['',1],['k',1e3],['M',1e6],['G',1e9]].map(p=>`${+(out/p[1]).toPrecision(4)} ${p[0]}${U[b]}`).join(' · ');
+ r.innerHTML=`<b>${eng(out)}${U[b]}</b> = ${sci} ${U[b]}${extra}<br><small>${pre}</small>`}
+['cvV','cvHz'].forEach(i=>$(i).oninput=doConv);['cvF','cvT'].forEach(i=>$(i).onchange=doConv);
+$('cvUse').onclick=()=>{const b=$('cvT').value;if(!sel||!Number.isFinite(cvOut))return toast('Select a part first');
+ const map={R:'R',C:'C',L:'L'};if(sel.t!==map[b])return toast('Selected part is not a '+NAME[map[b]||'R']);sel.v=cvOut;commit();render(sel);toast('Value applied')};
+function doCmp(){const a=num($('cpA').value),b=num($('cpB').value),f=num($('cpHz').value),ka=$('cpAk').value,kb=$('cpBk').value,r=$('cpR');
+ if(!(a>0&&b>0)){r.textContent='Enter two positive values';return}
+ if(!FZ.includes(ka)||!FZ.includes(kb)){r.textContent='Compare supports R, C, L and S';return}
+ if(!(f>0)){r.textContent='Enter frequency > 0';return}
+ const za=Z(ka,a,f),zb=Z(kb,b,f),big=za>zb?'A':'B';let h=`|Z<sub>A</sub>| = <b>${eng(za)}Ω</b> · |Z<sub>B</sub>| = <b>${eng(zb)}Ω</b><br>Larger impedance: <b>${za===zb?'equal':big}</b><br>Ratio A/B = <b>${(za/zb).toPrecision(4)}</b> · Difference = ${eng(Math.abs(za-zb))}Ω · Δ% = ${(Math.abs(za-zb)/Math.max(za,zb)*100).toFixed(2)}%`;
+ if(ka===kb){const s=a+b,p=a*b/(a+b);const sr=(ka==='C'||ka==='G')?p:s,pr=(ka==='C'||ka==='G')?s:p;h+=`<br>Series = <b>${eng(sr)}${U[ka]}</b> · Parallel = <b>${eng(pr)}${U[ka]}</b>`}
+ r.innerHTML=h}
+['cpA','cpB','cpHz'].forEach(i=>$(i).oninput=doCmp);['cpAk','cpBk'].forEach(i=>$(i).onchange=doCmp);
+$('ohGo').onclick=()=>{let [V,I,R,P]=['ohV','ohI','ohR','ohP'].map(i=>{const s=$(i).value.trim();return s?num(s):NaN});const k=a=>Number.isFinite(a);
+ if([V,I,R,P].filter(k).length<2){$('ohRes').textContent='Fill at least two values';return}
+ if(k(V)&&k(I)){R=V/I;P=V*I}else if(k(V)&&k(R)){I=V/R;P=V*V/R}else if(k(V)&&k(P)){I=P/V;R=V*V/P}else if(k(I)&&k(R)){V=I*R;P=I*I*R}else if(k(I)&&k(P)){V=P/I;R=P/(I*I)}else{V=Math.sqrt(P*R);I=Math.sqrt(P/R)}
+ $('ohV').value=eng(V);$('ohI').value=eng(I);$('ohR').value=eng(R);$('ohP').value=eng(P);$('ohRes').innerHTML=`V = <b>${eng(V)}V</b> · I = <b>${eng(I)}A</b><br>R = <b>${eng(R)}Ω</b> · P = <b>${eng(P)}W</b>`};
+$('ohClr').onclick=()=>{['ohV','ohI','ohR','ohP'].forEach(i=>$(i).value='');$('ohRes').textContent='—'};
+calc.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{calc.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));['cv','cp','oh'].forEach(p=>$(p+'_p').style.display=p===b.dataset.p?'':'none')});
+$('calcBtn').onclick=()=>{calc.classList.add('open');doConv();doCmp()};
+window.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.fsmodal.open').forEach(m=>m.classList.remove('open'))});
+
+// ---------- Small-screen defaults ----------
+if(innerWidth<=1100){const tb=$('toggleChatBtn');document.querySelector('main').classList.add('hide-chat');tb.classList.remove('on');tb.textContent='💬 Show Chat'}
 })();
 </script>
 </body>
